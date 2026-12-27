@@ -2,6 +2,7 @@ import { useState,type FormEvent } from "react";
 import { Copy, Heart, Share2, Shuffle, Sparkles, WandSparkles } from "lucide-react";
 import { ToneSelector } from "./components/ToneSelector";
 import { GreetingCard } from "./components/GreetingCard";
+import { VisitorStats } from "./components/VisitorStats";
 import { useGreeting } from "./hooks/useGreeting";
 import type { GreetingTone } from "./types";
 
@@ -43,6 +44,7 @@ export function PersonalGreetingsPage(){
   <section className="general-section" aria-labelledby="general-title"><div className="section-heading"><div><span className="eyebrow">READY TO SHARE</span><h2 id="general-title">General Wishes</h2><p>Thoughtful greetings for everyone.</p></div><span className="section-icon"><Heart size={19}/></span></div>
    {!showGeneralWish?<button className="button primary generate-button" type="button" onClick={()=>setShowGeneralWish(true)}><Sparkles size={17}/> Show me a wish</button>:<div className="general-wish-card"><p>{generalWish}</p><div className="general-actions"><button className="button secondary compact-button" type="button" onClick={()=>void copyText(generalWish)}><Copy size={15}/> Copy</button><button className="button secondary compact-button" type="button" onClick={()=>void shareText(generalWish)}><Share2 size={15}/> Share</button><button className="button primary compact-button" type="button" onClick={anotherGeneral}><Shuffle size={15}/> Another wish</button></div></div>}
    {generalNotice&&<p className="notice-message general-notice" role="status">{generalNotice}</p>}
+   <VisitorStats/>
   </section>
   <section className="generator-panel" aria-labelledby="personal-title"><div className="panel-heading"><div><span className="eyebrow">MADE JUST FOR THEM</span><h2 id="personal-title">Personal Wishes</h2><p>Create a greeting with a name and a feeling.</p></div><WandSparkles className="gold-icon"/></div>
    <form onSubmit={submit}><label htmlFor="recipient">Who is this wish for?</label><input id="recipient" value={name} onChange={e=>setName(e.target.value)} maxLength={40} placeholder="Enter their name" autoComplete="name" required/><label htmlFor="access-code">Personal greeting access code</label><input id="access-code" value={code} onChange={e=>setCode(e.target.value)} placeholder="Enter access code" autoComplete="off" required/><label>Choose the feeling</label><ToneSelector value={tone} onChange={setTone}/><button className="button primary generate-button" type="submit" disabled={loading}><Sparkles size={17}/>{loading?"Creating your wish…":"Create my greeting"}</button>{error&&<p className="error-message" role="alert">{error}</p>}{notice&&<p className="notice-message" role="status">{notice}</p>}</form>
