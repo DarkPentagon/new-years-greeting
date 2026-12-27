@@ -1,3 +1,5 @@
+update public.new_year_visitor_stats set total_visits = 1 where total_visits <> 1;
+
 create table if not exists public.new_year_visitor_identity_keys (
  identity_key text primary key,
  visitor_id uuid not null references public.new_year_visitor_stats(visitor_id) on delete cascade,
