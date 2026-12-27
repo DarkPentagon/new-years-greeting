@@ -20,6 +20,13 @@ Deno.serve(async(req:Request)=>{
    const {data,error}=await db.rpc("record_new_year_visitor",{p_browser_key:browserKey,p_ip_key:ipKey}).single();
    if(error)throw error;return response(data);
   }
-  const {data,error}=await db.rpc("get_new_year_visitor_stats");if(error)throw error;return response(data);
+  const manilaMidnight=new Date(Date.now()+8*60*60*1000);manilaMidnight.setUTCHours(0,0,0,0);
+  const today=new Date(manilaMidnight.getTime()-8*60*60*1000);
+  const [{count:uniqueVisitors,error:uniqueError},{count:visitorsToday,error:todayError}]=await Promise.all([
+   db.from("new_year_visitor_stats").select("*",{count:"exact",head:true}),
+   db.from("new_year_visitor_stats").select("*",{count:"exact",head:true}).gte("first_seen_at",today.toISOString())
+  ]);
+  if(uniqueError||todayError)throw uniqueError??todayError;
+  return response({totalVisits:uniqueVisitors??0,uniqueVisitors:uniqueVisitors??0,visitorsToday:visitorsToday??0});
  }catch(error){console.error("New Year visitor analytics failed:",error);return response({error:"Visitor statistics are temporarily unavailable."},500)}
 });
