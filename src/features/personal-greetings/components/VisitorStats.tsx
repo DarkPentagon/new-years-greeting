@@ -41,10 +41,10 @@ export function VisitorStats() {
 
   if (!stats) return null;
   return (
-    <div className="visitor-stats" aria-label="Website visitor statistics">
-      <div className="visitor-stat"><Eye size={16}/><strong>{stats.totalVisits.toLocaleString()}</strong><span>Total visits</span></div>
-      <div className="visitor-stat"><Users size={16}/><strong>{stats.uniqueVisitors.toLocaleString()}</strong><span>Unique visitors</span></div>
-      <div className="visitor-stat"><CalendarDays size={16}/><strong>{stats.visitorsToday.toLocaleString()}</strong><span>Today</span></div>
+    <div aria-label="Website visitor statistics" style={{display:"grid",gridTemplateColumns:"repeat(3,minmax(0,1fr))",gap:"10px",marginTop:"16px",padding:"14px",border:"1px solid rgba(220,195,135,.22)",borderRadius:"16px",background:"rgba(8,20,37,.48)",textAlign:"center"}}>
+      <div style={{display:"grid",justifyItems:"center",gap:"5px",fontSize:"12px",color:"var(--muted,#aeb8c8)"}}><Eye size={16}/><strong style={{fontSize:"18px",color:"var(--gold,#e7ce91)"}}>{stats.totalVisits.toLocaleString()}</strong><span>Total visits</span></div>
+      <div style={{display:"grid",justifyItems:"center",gap:"5px",fontSize:"12px",color:"var(--muted,#aeb8c8)"}}><Users size={16}/><strong style={{fontSize:"18px",color:"var(--gold,#e7ce91)"}}>{stats.uniqueVisitors.toLocaleString()}</strong><span>Unique visitors</span></div>
+      <div style={{display:"grid",justifyItems:"center",gap:"5px",fontSize:"12px",color:"var(--muted,#aeb8c8)"}}><CalendarDays size={16}/><strong style={{fontSize:"18px",color:"var(--gold,#e7ce91)"}}>{stats.visitorsToday.toLocaleString()}</strong><span>New today</span></div>
     </div>
   );
 }
