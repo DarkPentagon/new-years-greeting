@@ -1,0 +1,2 @@
+function readEnv(key:string):string { const value=import.meta.env[key]; return typeof value==="string"?value.trim():""; }
+export const env={supabaseUrl:readEnv("VITE_SUPABASE_URL"),supabaseAnonKey:readEnv("VITE_SUPABASE_ANON_KEY"),greetingFunctionUrl:readEnv("VITE_NEW_YEAR_GREETING_FUNCTION_URL")};

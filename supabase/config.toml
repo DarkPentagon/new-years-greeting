@@ -1,0 +1,4 @@
+project_id = "cfzbnypmihrskvjwqkvq"
+
+[functions.personal-new-year-greeting-preview]
+verify_jwt = false

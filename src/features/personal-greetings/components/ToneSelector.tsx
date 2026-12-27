@@ -1,0 +1,3 @@
+import { GREETING_TONES,type GreetingTone } from "../types";
+const labels:Record<GreetingTone,string>={surprise:"Surprise me",heartfelt:"Heartfelt",cheerful:"Cheerful",inspirational:"Inspirational",reflective:"Reflective"};
+export function ToneSelector({value,onChange}:{value:GreetingTone;onChange:(tone:GreetingTone)=>void}){return <div className="tone-grid" role="group" aria-label="Greeting tone">{GREETING_TONES.map(tone=><button key={tone} type="button" className={value===tone?"tone-option selected":"tone-option"} aria-pressed={value===tone} onClick={()=>onChange(tone)}>{labels[tone]}</button>)}</div>}

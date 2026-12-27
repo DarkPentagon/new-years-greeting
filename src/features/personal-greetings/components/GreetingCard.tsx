@@ -1,0 +1,4 @@
+import { Copy,Share2,Sparkles } from "lucide-react";
+import type { GreetingResponse } from "../types";
+type Props={greeting:GreetingResponse;loading:boolean;onAnother:()=>void;onCopy:()=>void;onShare:()=>void};
+export function GreetingCard({greeting,loading,onAnother,onCopy,onShare}:Props){return <section className="greeting-card" aria-live="polite"><div className="greeting-card-top"><Sparkles size={17}/> A wish made for {greeting.name}</div><h2>{greeting.title}</h2><p className="greeting-message">{greeting.body}</p><div className="greeting-actions"><button className="button secondary" type="button" onClick={onCopy}><Copy size={16}/> Copy</button><button className="button secondary" type="button" onClick={onShare}><Share2 size={16}/> Share</button><button className="button primary" type="button" disabled={loading} onClick={onAnother}><Sparkles size={16}/>{loading?"Creating…":"Another wish"}</button></div></section>}
