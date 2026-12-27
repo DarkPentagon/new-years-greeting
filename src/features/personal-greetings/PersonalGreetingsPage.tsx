@@ -27,7 +27,7 @@ const generalWishes = [
 
 export function PersonalGreetingsPage(){
  const [name,setName]=useState("");const [code,setCode]=useState("");const [tone,setTone]=useState<GreetingTone>("surprise");const [notice,setNotice]=useState("");
- const [wishIndex,setWishIndex]=useState(0);const [generalNotice,setGeneralNotice]=useState("");
+ const [wishIndex,setWishIndex]=useState(0);const [generalNotice,setGeneralNotice]=useState("");const [showGeneralWish,setShowGeneralWish]=useState(false);
  const {greeting,loading,error,createGreeting}=useGreeting();
  const generalWish=generalWishes[wishIndex%generalWishes.length];
  function anotherGeneral(){setWishIndex(index=>(index+1)%generalWishes.length);setGeneralNotice("");}
@@ -41,7 +41,7 @@ export function PersonalGreetingsPage(){
   <header className="site-header"><div className="brand-mark">2027</div><span>NEW YEAR WISHES</span><span className="header-tagline">MIDNIGHT BLUE · CHAMPAGNE GOLD</span></header>
   <section className="hero"><p className="eyebrow"><Sparkles size={14}/> A FRESH CHAPTER BEGINS</p><h1>Welcome to <em>2027.</em></h1><p className="hero-copy">A New Year wish, thoughtfully created for you.</p></section>
   <section className="general-section" aria-labelledby="general-title"><div className="section-heading"><div><span className="eyebrow">READY TO SHARE</span><h2 id="general-title">General Wishes</h2><p>Thoughtful greetings for everyone.</p></div><span className="section-icon"><Heart size={19}/></span></div>
-   <div className="general-wish-card"><p>{generalWish}</p><div className="general-actions"><button className="button secondary compact-button" type="button" onClick={()=>void copyText(generalWish)}><Copy size={15}/> Copy</button><button className="button secondary compact-button" type="button" onClick={()=>void shareText(generalWish)}><Share2 size={15}/> Share</button><button className="button primary compact-button" type="button" onClick={anotherGeneral}><Shuffle size={15}/> Another wish</button></div></div>
+   {!showGeneralWish?<button className="button primary generate-button" type="button" onClick={()=>setShowGeneralWish(true)}><Sparkles size={17}/> Show me a wish</button>:<div className="general-wish-card"><p>{generalWish}</p><div className="general-actions"><button className="button secondary compact-button" type="button" onClick={()=>void copyText(generalWish)}><Copy size={15}/> Copy</button><button className="button secondary compact-button" type="button" onClick={()=>void shareText(generalWish)}><Share2 size={15}/> Share</button><button className="button primary compact-button" type="button" onClick={anotherGeneral}><Shuffle size={15}/> Another wish</button></div></div>}
    {generalNotice&&<p className="notice-message general-notice" role="status">{generalNotice}</p>}
   </section>
   <section className="generator-panel" aria-labelledby="personal-title"><div className="panel-heading"><div><span className="eyebrow">MADE JUST FOR THEM</span><h2 id="personal-title">Personal Wishes</h2><p>Create a greeting with a name and a feeling.</p></div><WandSparkles className="gold-icon"/></div>
