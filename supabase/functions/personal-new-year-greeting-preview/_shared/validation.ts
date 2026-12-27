@@ -1,0 +1,3 @@
+export const VALID_TONES=["heartfelt","cheerful","inspirational","reflective","surprise"] as const;
+export function cleanName(value:unknown):string{return String(value??"").replace(/[<>]/g,"").replace(/\\s+/g," ").trim().slice(0,40)}
+export function jsonResponse(body:unknown,status=200,headers:Record<string,string>={}){return new Response(JSON.stringify(body),{status,headers:{"Content-Type":"application/json",...headers}})}
