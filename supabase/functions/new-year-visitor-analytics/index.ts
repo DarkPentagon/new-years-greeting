@@ -47,8 +47,9 @@ Deno.serve(async (req: Request) => {
       }
     }
 
-    const today = new Date();
-    today.setUTCHours(0, 0, 0, 0);
+    const manilaMidnight = new Date(Date.now() + 8 * 60 * 60 * 1000);
+    manilaMidnight.setUTCHours(0, 0, 0, 0);
+    const today = new Date(manilaMidnight.getTime() - 8 * 60 * 60 * 1000);
     const [{ count: uniqueVisitors, error: uniqueError }, { data: rows, error: visitsError }, { count: visitorsToday, error: todayError }] = await Promise.all([
       db.from("new_year_visitor_stats").select("*", { count: "exact", head: true }),
       db.from("new_year_visitor_stats").select("total_visits"),
