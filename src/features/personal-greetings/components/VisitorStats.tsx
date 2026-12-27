@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Users, Eye, CalendarDays } from "lucide-react";
-import { env } from "../../config/env";
+import { env } from "../../../config/env";
 
 type Stats = { totalVisits: number; uniqueVisitors: number; visitorsToday: number };
 
