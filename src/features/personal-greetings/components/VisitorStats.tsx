@@ -1,8 +1,23 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Users, Eye, CalendarDays } from "lucide-react";
 import { env } from "../../../config/env";
 
 type Stats = { totalVisits: number; uniqueVisitors: number; visitorsToday: number };
+
+const VISITOR_ID_KEY = "nyw2027_visitor_id";
+
+function getOrCreateVisitorId(): string {
+  try {
+    let visitorId = localStorage.getItem(VISITOR_ID_KEY);
+    if (!visitorId) {
+      visitorId = crypto.randomUUID();
+      localStorage.setItem(VISITOR_ID_KEY, visitorId);
+    }
+    return visitorId;
+  } catch {
+    return crypto.randomUUID();
+  }
+}
 
 function toFiniteNumber(value: unknown): number | null {
   const num = typeof value === "number" ? value : typeof value === "string" && value.trim() !== "" ? Number(value) : NaN;
@@ -21,38 +36,39 @@ function normalizeStats(payload: unknown): Stats | null {
 
 export function VisitorStats() {
   const [stats, setStats] = useState<Stats | null>(null);
+  const requestedRef = useRef(false);
+  const mountedRef = useRef(true);
 
   useEffect(() => {
-    let active = true;
-    async function load() {
-      try {
-        if (!env.greetingFunctionUrl) return;
-        let visitorId = localStorage.getItem("nyw2027_visitor_id");
-        if (!visitorId) {
-          visitorId = crypto.randomUUID();
-          localStorage.setItem("nyw2027_visitor_id", visitorId);
+    mountedRef.current = true;
+    if (!requestedRef.current) {
+      requestedRef.current = true;
+      async function load() {
+        try {
+          if (!env.greetingFunctionUrl) return;
+          const visitorId = getOrCreateVisitorId();
+          const endpoint = env.greetingFunctionUrl.replace(
+            "/personal-new-year-greeting-preview",
+            "/new-year-visitor-analytics"
+          );
+          const response = await fetch(endpoint, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              ...(env.supabaseAnonKey ? { apikey: env.supabaseAnonKey } : {}),
+            },
+            body: JSON.stringify({ visitorId }),
+          });
+          if (!response.ok) throw new Error("Unable to load visitor statistics.");
+          const result = normalizeStats(await response.json());
+          if (mountedRef.current && result) setStats(result);
+        } catch {
+          // Keep the visitor counter unobtrusive if analytics are unavailable.
         }
-        const endpoint = env.greetingFunctionUrl.replace(
-          "/personal-new-year-greeting-preview",
-          "/new-year-visitor-analytics"
-        );
-        const response = await fetch(endpoint, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            ...(env.supabaseAnonKey ? { apikey: env.supabaseAnonKey } : {}),
-          },
-          body: JSON.stringify({ visitorId }),
-        });
-        if (!response.ok) throw new Error("Unable to load visitor statistics.");
-        const result = normalizeStats(await response.json());
-        if (active && result) setStats(result);
-      } catch {
-        // Keep the visitor counter unobtrusive if analytics are unavailable.
       }
+      void load();
     }
-    void load();
-    return () => { active = false; };
+    return () => { mountedRef.current = false; };
   }, []);
 
   if (!stats) return null;
