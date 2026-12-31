@@ -18,7 +18,8 @@ Deno.serve(async(req:Request)=>{
    const ip=req.headers.get("x-forwarded-for")?.split(",")[0]?.trim()||req.headers.get("cf-connecting-ip")||req.headers.get("x-real-ip");
    const ipKey=ip?await hmac("ip:"+ip,keys.default):null;
    const {data,error}=await db.rpc("record_new_year_visitor",{p_browser_key:browserKey,p_ip_key:ipKey}).single();
-   if(error)throw error;return response(data);
+   if(error||!data)throw error??new Error("No visitor statistics returned.");
+   return response({totalVisits:Number(data.total_visits??0),uniqueVisitors:Number(data.unique_visitors??0),visitorsToday:Number(data.visitors_today??0)});
   }
   const manilaMidnight=new Date(Date.now()+8*60*60*1000);manilaMidnight.setUTCHours(0,0,0,0);
   const today=new Date(manilaMidnight.getTime()-8*60*60*1000);

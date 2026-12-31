@@ -4,6 +4,21 @@ import { env } from "../../../config/env";
 
 type Stats = { totalVisits: number; uniqueVisitors: number; visitorsToday: number };
 
+function toFiniteNumber(value: unknown): number | null {
+  const num = typeof value === "number" ? value : typeof value === "string" && value.trim() !== "" ? Number(value) : NaN;
+  return Number.isFinite(num) ? num : null;
+}
+
+function normalizeStats(payload: unknown): Stats | null {
+  if (typeof payload !== "object" || payload === null) return null;
+  const record = payload as Record<string, unknown>;
+  const totalVisits = toFiniteNumber(record.totalVisits ?? record.total_visits);
+  const uniqueVisitors = toFiniteNumber(record.uniqueVisitors ?? record.unique_visitors);
+  const visitorsToday = toFiniteNumber(record.visitorsToday ?? record.visitors_today);
+  if (totalVisits === null || uniqueVisitors === null || visitorsToday === null) return null;
+  return { totalVisits, uniqueVisitors, visitorsToday };
+}
+
 export function VisitorStats() {
   const [stats, setStats] = useState<Stats | null>(null);
 
@@ -11,6 +26,7 @@ export function VisitorStats() {
     let active = true;
     async function load() {
       try {
+        if (!env.greetingFunctionUrl) return;
         let visitorId = localStorage.getItem("nyw2027_visitor_id");
         if (!visitorId) {
           visitorId = crypto.randomUUID();
@@ -29,8 +45,8 @@ export function VisitorStats() {
           body: JSON.stringify({ visitorId }),
         });
         if (!response.ok) throw new Error("Unable to load visitor statistics.");
-        const result = (await response.json()) as Stats;
-        if (active) setStats(result);
+        const result = normalizeStats(await response.json());
+        if (active && result) setStats(result);
       } catch {
         // Keep the visitor counter unobtrusive if analytics are unavailable.
       }
